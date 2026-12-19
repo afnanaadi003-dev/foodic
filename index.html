@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foodic — 1,000+ Channels • 5,000+ Videos on Food Habits & Culture</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            foodic: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            },
+            amberwarm: {
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.45);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth progress bar thumb */
+    input[type="range"].video-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].video-scrubber::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+    }
+    input[type="range"].video-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -4px;
+      background-color: #10b981;
+      height: 13px;
+      width: 13px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.9);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].video-scrubber:hover::-webkit-slider-thumb {
+      transform: scale(1.2);
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased transition-colors duration-200 selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300">
+
+  <!-- Toast Notification Container (replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- TOP HEADER / NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 h-16 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 px-3 sm:px-5 flex items-center justify-between gap-3">
+    <!-- Left: Logo + Stats Badge -->
+    <div class="flex items-center gap-3 shrink-0">
+      <button onclick="switchMainView('home')" class="flex items-center gap-2 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm shadow-emerald-500/30 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-leaf text-base"></i>
+        </div>
+        <div class="flex flex-col leading-none text-left">
+          <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-600 to-teal-600 dark:from-emerald-400 dark:to-teal-300 bg-clip-text text-transparent">Foodic</span>
+          <span class="text-[10px] font-medium text-slate-500 dark:text-zinc-400 tracking-wide">EAT • LEARN • THRIVE</span>
+        </div>
+      </button>
+
+      <!-- Stats Badge -->
+      <div class="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-xs font-medium text-emerald-800 dark:text-emerald-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>1,000+ Channels</span>
+        <span class="text-emerald-400 dark:text-emerald-600">•</span>
+        <span>5,000+ Videos</span>
+      </div>
+    </div>
+
+    <!-- Center: Search Bar -->
+    <div class="flex-1 max-w-2xl mx-2">
+      <div class="relative flex items-center">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-slate-400 dark:text-zinc-500 text-sm"></i>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search food habits, culture, recipes, channels, or articles..."
+          oninput="handleSearch(this.value)"
+          class="w-full h-10 pl-10 pr-10 rounded-full bg-slate-100 dark:bg-zinc-800/90 border border-slate-200 dark:border-zinc-700 text-sm placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all"
+        />
+        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 p-1">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Action Buttons & Right Sidebar Toggle -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Dark/Light Theme Toggle -->
+      <button onclick="toggleTheme()" title="Toggle Theme" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+        <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+      </button>
+
+      <!-- Bookmarks / Saved -->
+      <button onclick="switchMainView('saved')" title="Saved Videos & Articles" class="relative w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+        <i class="fa-regular fa-bookmark text-base"></i>
+        <span id="saved-count-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+
+      <!-- Submit / Create -->
+      <button onclick="openSubmitModal()" class="hidden sm:flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
+        <i class="fa-solid fa-plus"></i>
+        <span>Submit</span>
+      </button>
+
+      <!-- User Profile -->
+      <button onclick="showToast('Signed in as Healthy Foodie (Pro Member)', 'info')" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-emerald-500/40 hover:ring-emerald-500 transition-all shrink-0">
+        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" alt="User Profile" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/100x100/10b981/ffffff?text=F'" />
+      </button>
+
+      <!-- Right Sidebar Toggle (Desktop collapse / Mobile drawer) -->
+      <button onclick="toggleRightSidebar()" title="Toggle Navigation Sidebar" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 transition-colors">
+        <i class="fa-solid fa-bars text-sm"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN THREE-COLUMN YOUTUBE-CLONE LAYOUT -->
+  <!-- Left: Video Suggestions | Center: Main Stage (Player / Grid / 1200-word Journal) | Right: Navigation Sidebar -->
+  <div class="max-w-[1920px] mx-auto flex min-h-[calc(100vh-4rem)] relative">
+
+    <!-- ========================================== -->
+    <!-- LEFT COLUMN: Video Suggestions / Up Next   -->
+    <!-- ========================================== -->
+    <aside id="left-suggestions" class="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 border-r border-slate-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/40 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto p-3">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-emerald-600 dark:text-emerald-400 text-xs"></i>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Up Next • Suggestions</h2>
+        </div>
+        <span class="text-[11px] font-medium text-slate-400 dark:text-zinc-500">Autoplay</span>
+      </div>
+
+      <!-- Quick Category Filter Chips inside Left Column -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2 border-b border-slate-200/70 dark:border-zinc-800">
+        <button onclick="filterSuggestions('All')" class="suggestion-chip active shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-white dark:bg-white dark:text-zinc-900">All</button>
+        <button onclick="filterSuggestions('Food Habits')" class="suggestion-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700">Habits</button>
+        <button onclick="filterSuggestions('Food Culture')" class="suggestion-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700">Culture</button>
+        <button onclick="filterSuggestions('Gut Health')" class="suggestion-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700">Gut Health</button>
+        <button onclick="filterSuggestions('Healthy Aging')" class="suggestion-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700">Longevity</button>
+      </div>
+
+      <!-- Suggestion Video List -->
+      <div id="left-suggestions-list" class="flex flex-col gap-2.5">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Daily Health Tip Card -->
+      <div class="mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
+        <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-bold mb-1">
+          <i class="fa-solid fa-heart-pulse"></i>
+          <span>Daily Longevity Tip</span>
+        </div>
+        <p class="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed">
+          Aim for <strong>30 different plant foods</strong> each week. Herbs, spices, nuts, seeds, and legumes all count toward a thriving gut microbiome!
+        </p>
+        <button onclick="switchMainView('journal')" class="mt-2.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1">
+          Read the 1,200-word Food Habits Guide <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- CENTER COLUMN: Main Content Stage          -->
+    <!-- ========================================== -->
+    <main id="center-stage" class="flex-1 min-w-0 p-3 sm:p-5 lg:p-6">
+
+      <!-- VIEW 1: HOME / CATEGORY GRID VIEW -->
+      <section id="view-home" class="space-y-5">
+        <!-- Horizontal Category Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Featured Banner (Quick access to 1,200-word Food Habits Journal & Watch) -->
+        <div class="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-lg">
+          <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=80" alt="Healthy Food Culture" class="absolute inset-0 w-full h-full object-cover opacity-45" />
+          <div class="relative z-10 p-5 sm:p-7 lg:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent">
+            <div class="max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold mb-3">
+                <i class="fa-solid fa-sparkles"></i> Featured Deep Dive • 1,200+ Words
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                Live Longer Through Everyday Food Habits & World Culture
+              </h1>
+              <p class="mt-2 text-sm text-slate-200/90 leading-relaxed max-w-xl">
+                Explore 5,000+ curated videos from 1,000+ nutritionists, chefs, and cultural historians dedicated to healthy lifelong living.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+              <button onclick="openVideo(videosData[0].id)" class="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-md transition-colors flex items-center gap-2">
+                <i class="fa-solid fa-play"></i> Watch Featured
+              </button>
+              <button onclick="switchMainView('journal')" class="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur border border-white/25 text-white text-sm font-semibold transition-colors flex items-center gap-2">
+                <i class="fa-solid fa-book-open"></i> Read Food Habits Journal
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Library Metadata Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400 px-1">
+          <div id="catalog-status-text" class="font-medium">
+            Showing curated videos from our <span class="text-slate-900 dark:text-zinc-100 font-semibold">1,000+ Channels • 5,000+ Videos</span> library
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="hidden sm:inline">Sort:</span>
+            <select onchange="sortVideos(this.value)" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+              <option value="featured">Recommended</option>
+              <option value="views">Most Viewed</option>
+              <option value="newest">Newest First</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Responsive Video Grid -->
+        <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Load More Simulation (Representing 5,000 Videos Catalog) -->
+        <div class="flex flex-col items-center justify-center pt-4 pb-8 gap-2">
+          <p id="load-more-meta" class="text-xs text-slate-500 dark:text-zinc-400">Displaying 12 of 5,000+ healthy food videos</p>
+          <button id="load-more-btn" onclick="loadMoreVideos()" class="px-6 py-2.5 rounded-full bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-sm font-semibold text-slate-800 dark:text-zinc-100 shadow-sm hover:shadow transition-all flex items-center gap-2">
+            <i class="fa-solid fa-rotate-right text-emerald-600 dark:text-emerald-400"></i>
+            Load More Videos
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: VIDEO WATCH VIEW -->
+      <section id="view-watch" class="hidden space-y-5">
+        <!-- Back to Grid Bar -->
+        <div class="flex items-center justify-between">
+          <button onclick="switchMainView('home')" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+            <i class="fa-solid fa-arrow-left"></i> Back to Browse Feed
+          </button>
+          <span id="watch-category-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold">Food Habits</span>
+        </div>
+
+        <!-- Rich Custom Video Player -->
+        <div id="player-wrapper" class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-xl group select-none">
+          <!-- Video Poster / Simulated Playing Surface -->
+          <img id="player-poster" src="" alt="Video Frame" class="w-full h-full object-cover opacity-90 transition-transform duration-700" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/30"></div>
+
+          <!-- Center Big Play Overlay -->
+          <button id="center-play-btn" onclick="togglePlayPause()" class="absolute inset-0 m-auto w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-emerald-500/90 hover:bg-emerald-500 text-white flex items-center justify-center shadow-2xl transition-all hover:scale-105">
+            <i id="center-play-icon" class="fa-solid fa-play text-2xl ml-1"></i>
+          </button>
+
+          <!-- Playing Indicator Pill -->
+          <div id="playing-pill" class="hidden absolute top-4 left-4 px-3 py-1 rounded-full bg-black/60 backdrop-blur text-white text-xs font-medium flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>Now Playing • HD 1080p</span>
+          </div>
+
+          <!-- Bottom Custom Control Bar -->
+          <div class="absolute bottom-0 inset-x-0 p-3 sm:p-4 flex flex-col gap-2">
+            <!-- Scrubber -->
+            <div class="flex items-center gap-2">
+              <input id="video-scrubber" type="range" min="0" max="100" value="18" oninput="seekVideo(this.value)" class="video-scrubber w-full bg-white/30 rounded-full" />
+            </div>
+
+            <div class="flex items-center justify-between text-white">
+              <div class="flex items-center gap-3 sm:gap-4">
+                <button onclick="togglePlayPause()" class="hover:text-emerald-400 transition-colors" title="Play/Pause">
+                  <i id="ctrl-play-icon" class="fa-solid fa-play text-base"></i>
+                </button>
+                <button onclick="nextVideo()" class="hover:text-emerald-400 transition-colors" title="Next Video">
+                  <i class="fa-solid fa-forward-step text-base"></i>
+                </button>
+                <button onclick="toggleMute()" class="hover:text-emerald-400 transition-colors" title="Mute/Unmute">
+                  <i id="ctrl-vol-icon" class="fa-solid fa-volume-high text-base"></i>
+                </button>
+                <span id="player-time" class="text-xs font-medium tabular-nums text-white/90">02:18 / 12:45</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <button onclick="toggleTheaterMode()" class="hover:text-emerald-400 transition-colors hidden sm:block" title="Theater Mode">
+                  <i class="fa-solid fa-expand text-sm"></i>
+                </button>
+                <button onclick="showToast('Captions enabled (English)', 'info')" class="px-1.5 py-0.5 rounded border border-white/40 text-[10px] font-bold hover:border-emerald-400 hover:text-emerald-400 transition-colors">
+                  CC
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Title & Action Bar -->
+        <div>
+          <h1 id="watch-title" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug"></h1>
+          <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-zinc-800">
+            <!-- Channel Info + Subscribe -->
+            <div class="flex items-center gap-3">
+              <img id="watch-channel-avatar" src="" alt="Channel Avatar" class="w-11 h-11 rounded-full object-cover ring-2 ring-emerald-500/20 cursor-pointer" onclick="openChannelFromWatch()" />
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <button id="watch-channel-name" onclick="openChannelFromWatch()" class="font-bold text-sm hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"></button>
+                  <i class="fa-solid fa-circle-check text-emerald-500 text-xs" title="Verified Foodic Creator"></i>
+                </div>
+                <p id="watch-channel-subs" class="text-xs text-slate-500 dark:text-zinc-400"></p>
+              </div>
+              <button id="watch-subscribe-btn" onclick="toggleSubscribe()" class="ml-2 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold hover:opacity-90 transition-opacity">
+                Subscribe
+              </button>
+            </div>
+
+            <!-- Like / Dislike / Save / Share -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden border border-slate-200 dark:border-zinc-700">
+                <button onclick="toggleLike()" id="like-btn" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">
+                  <i class="fa-regular fa-thumbs-up"></i>
+                  <span id="like-count">14.2K</span>
+                </button>
+                <div class="w-px h-5 bg-slate-300 dark:bg-zinc-600"></div>
+                <button onclick="showToast('Thanks for your feedback!', 'info')" class="px-3 py-2 text-xs hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">
+                  <i class="fa-regular fa-thumbs-down"></i>
+                </button>
+              </div>
+
+              <button onclick="toggleSaveCurrent()" id="save-watch-btn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">
+                <i class="fa-regular fa-bookmark"></i>
+                <span>Save</span>
+              </button>
+
+              <button onclick="copyShareLink()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">
+                <i class="fa-solid fa-share-nodes"></i>
+                <span>Share</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description Box -->
+        <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 text-sm">
+          <div id="watch-meta-line" class="font-semibold text-xs text-slate-700 dark:text-zinc-300 mb-2"></div>
+          <p id="watch-description" class="text-slate-700 dark:text-zinc-300 leading-relaxed"></p>
+          <div class="mt-3 pt-3 border-t border-slate-200 dark:border-zinc-800 flex flex-wrap gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-white dark:bg-zinc-800 text-emerald-700 dark:text-emerald-400 text-xs font-medium">#FoodHabits</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white dark:bg-zinc-800 text-emerald-700 dark:text-emerald-400 text-xs font-medium">#HealthyLongevity</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white dark:bg-zinc-800 text-emerald-700 dark:text-emerald-400 text-xs font-medium">#FoodCulture</span>
+          </div>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="space-y-4 pt-2">
+          <div class="flex items-center justify-between">
+            <h3 id="comments-heading" class="text-base font-bold">Comments (3)</h3>
+          </div>
+
+          <!-- Add Comment Form -->
+          <form onsubmit="addComment(event)" class="flex gap-3">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" alt="You" class="w-9 h-9 rounded-full object-cover shrink-0" />
+            <div class="flex-1 flex flex-col sm:flex-row gap-2">
+              <input id="comment-input" type="text" placeholder="Share your healthy food habit or ask a question..." class="flex-1 h-10 px-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40" required />
+              <button type="submit" class="px-4 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition-colors">Comment</button>
+            </div>
+          </form>
+
+          <!-- Comments List -->
+          <div id="comments-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: "FOOD HABITS JOURNAL" (1,200+ Word Illustrated Article) -->
+      <section id="view-journal" class="hidden max-w-4xl mx-auto pb-12">
+        <article class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+          <!-- Article Hero Image -->
+          <div class="relative h-64 sm:h-80 w-full">
+            <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1400&q=80" alt="Colorful whole foods bowl" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+            <div class="absolute bottom-5 left-5 right-5 text-white">
+              <div class="flex flex-wrap items-center gap-2 mb-2.5 text-xs font-semibold">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500 text-white">Food Habits Journal</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur"><i class="fa-regular fa-clock mr-1"></i> 7 min read</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur"><i class="fa-solid fa-align-left mr-1"></i> ~1,320 words</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                The Lifelong Architecture of Healthy Food Habits: Lessons from World Food Cultures
+              </h1>
+            </div>
+          </div>
+
+          <!-- Author & Actions Bar -->
+          <div class="px-6 py-4 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=100&q=80" alt="Dr. Maya Lin" class="w-10 h-10 rounded-full object-cover" />
+              <div>
+                <p class="text-sm font-bold">Dr. Maya Lin, RD &amp; Cultural Nutritionist</p>
+                <p class="text-xs text-slate-500 dark:text-zinc-400">Published on Foodic Editorial • Updated December 2026</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="showToast('Article bookmarked to your Library!', 'success')" class="px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors">
+                <i class="fa-regular fa-bookmark mr-1"></i> Bookmark
+              </button>
+              <button onclick="copyShareLink()" class="px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-semibold hover:bg-slate-200 transition-colors">
+                <i class="fa-solid fa-share-nodes mr-1"></i> Share
+              </button>
+            </div>
+          </div>
+
+          <!-- Table of Contents -->
+          <div class="mx-6 mt-6 p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/70 dark:border-zinc-700/60">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-2">In This Guide</h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+              <li><a href="#sec-intro" class="hover:underline">1. Why Habits Outperform Diets</a></li>
+              <li><a href="#sec-cultures" class="hover:underline">2. Wisdom from Longevity Food Cultures</a></li>
+              <li><a href="#sec-plate" class="hover:underline">3. Building the Balanced Everyday Plate</a></li>
+              <li><a href="#sec-gut" class="hover:underline">4. Gut Health, Fermentation &amp; Fiber</a></li>
+              <li><a href="#sec-mindful" class="hover:underline">5. Mindful Eating &amp; Daily Rhythm</a></li>
+              <li><a href="#sec-action" class="hover:underline">6. Seven Sustainable Habits to Start Today</a></li>
+            </ul>
+          </div>
+
+          <!-- Article Body (1,200+ words) -->
+          <div class="px-6 sm:px-8 py-7 space-y-6 text-slate-700 dark:text-zinc-300 leading-relaxed text-[15px] sm:text-base">
+            <section id="sec-intro" class="space-y-4">
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">1. Why Daily Habits Always Outperform Short-Term Diets</h2>
+              <p>
+                Every year, millions of people embark on restrictive eating plans promising rapid transformation. Yet nutritional science consistently reveals a quieter, far more empowering truth: lifelong health is rarely built in thirty-day sprints. Instead, it is sculpted slowly by the ordinary, repeatable choices we make at breakfast, lunch, dinner, and every snack in between. When food becomes an effortless daily habit rather than a temporary punishment, both body and mind begin to thrive.
+              </p>
+              <p>
+                Foodic was created around this exact philosophy. Across our library of more than 1,000 channels and 5,000 educational videos, a clear pattern emerges when you study the world’s healthiest communities: they do not count every calorie or obsess over miracle supplements. Rather, they cultivate food environments and cultural rituals that make nourishing choices the default path. Understanding how those habits work—and how to adapt them to modern busy lives—is one of the most valuable investments you can make for your future self.
+              </p>
+            </section>
+
+            <figure class="rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-800 my-6">
+              <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1200&q=80" alt="Balanced Mediterranean inspired healthy meal" class="w-full h-64 sm:h-72 object-cover" />
+              <figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-zinc-800/70">
+                Whole, colorful ingredients form the foundation of sustainable eating patterns around the globe.
+              </figcaption>
+            </figure>
+
+            <section id="sec-cultures" class="space-y-4">
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">2. Wisdom from the World’s Longevity Food Cultures</h2>
+              <p>
+                If you travel from the sunlit hills of the Mediterranean to the coastal villages of Okinawa, Japan, or the spice-rich kitchens of South Asia, you will notice strikingly different flavors—yet remarkably similar nutritional principles. Food culture acts as a living archive of ancestral wisdom, teaching generations how to combine seasonal ingredients for maximum vitality, digestion, and pleasure.
+              </p>
+              <p>
+                In traditional Mediterranean kitchens, extra-virgin olive oil, leafy greens, tomatoes, chickpeas, lentils, nuts, and fresh herbs appear on the table nearly every day. Meals are eaten slowly alongside family and friends, transforming lunch into a restorative social pause rather than a rushed task at a desk. Research repeatedly links this pattern to lower cardiovascular risk, sharper cognitive aging, and reduced chronic inflammation.
+              </p>
+              <p>
+                Meanwhile, in Okinawa, the cultural practice of <em>Hara Hachi Bu</em>—eating until you are roughly eighty percent full—acts as a gentle, built-in form of mindful portion awareness. Their plates overflow with purple sweet potatoes, seaweed, tofu, bitter melon, and green tea, delivering an extraordinary density of antioxidants and fiber while remaining naturally modest in calories.
+              </p>
+              <p>
+                Across South Asia and parts of the Middle East, culinary traditions harness the power of whole spices such as turmeric, ginger, cumin, coriander, fenugreek, and cardamom. Far beyond adding unforgettable aroma, these spices support healthy digestion, provide anti-inflammatory polyphenols, and allow home cooks to make humble vegetables and lentils deeply satisfying without relying on excess sugar or heavy ultra-processed sauces.
+              </p>
+            </section>
+
+            <figure class="rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-800 my-6">
+              <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=80" alt="Fresh vegetables, grains, and protein bowl" class="w-full h-64 sm:h-72 object-cover" />
+              <figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-zinc-800/70">
+                Pairing fiber-rich plants with quality protein and healthy fats stabilizes blood sugar and keeps energy steady all afternoon.
+              </figcaption>
+            </figure>
+
+            <section id="sec-plate" class="space-y-4">
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">3. Building the Balanced Everyday Plate</h2>
+              <p>
+                You do not need a nutrition degree to assemble a health-promoting meal. A simple visual framework known as the balanced plate works for virtually any cuisine—whether you are enjoying dal and brown rice, roasted salmon with quinoa, or a vibrant stir-fry with tofu and bok choy:
+              </p>
+              <ul class="list-disc pl-6 space-y-2">
+                <li><strong>Half your plate in colorful vegetables and fruits:</strong> Aim for diversity across the week. Deep greens, bright reds, rich oranges, and purples each deliver unique phytonutrients that protect cells from oxidative stress.</li>
+                <li><strong>One quarter in quality protein:</strong> Eggs, fish, poultry, Greek yogurt, beans, lentils, tempeh, and tofu preserve lean muscle mass as we age and trigger fullness hormones that curb late-night cravings.</li>
+                <li><strong>One quarter in whole, fiber-rich carbohydrates:</strong> Oats, millet, brown rice, sweet potatoes, whole-grain bread, and barley provide slow-burning fuel for the brain and muscles.</li>
+                <li><strong>A thumb-sized serving of healthy fats:</strong> Extra-virgin olive oil, avocado, walnuts, almonds, flaxseeds, or chia seeds aid the absorption of fat-soluble vitamins (A, D, E, and K) and support hormonal health.</li>
+              </ul>
+            </section>
+
+            <section id="sec-gut" class="space-y-4">
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">4. Gut Health, Fermentation, and the Power of Thirty Plants</h2>
+              <p>
+                Modern science has uncovered a fascinating truth: trillions of beneficial microbes living inside our digestive tract directly influence immunity, mood, metabolism, and even sleep quality. Feeding this inner ecosystem is surprisingly straightforward. Fermented foods—such as plain yogurt, kefir, kimchi, sauerkraut, miso, and traditional pickles—introduce friendly live bacteria directly into the gut.
+              </p>
+              <p>
+                Equally important is <em>prebiotic fiber</em>, the fuel that allows beneficial bacteria to flourish. A landmark microbiome study found that individuals who consumed at least thirty different plant foods per week enjoyed far greater microbial diversity than those who ate fewer than ten. The good news? Every herb, spice, nut, seed, legume, vegetable, and fruit counts toward that weekly total. Sprinkling toasted sesame seeds over sautéed greens or adding cinnamon and berries to morning oatmeal effortlessly multiplies your plant count.
+              </p>
+            </section>
+
+            <figure class="rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-800 my-6">
+              <img src="https://images.unsplash.com/photo-1505576399279-565b52d4ac71?auto=format&fit=crop&w=1200&q=80" alt="Healthy fresh ingredients and hydration" class="w-full h-64 sm:h-72 object-cover" />
+              <figcaption class="px-4 py-2.5 text-xs text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-zinc-800/70">
+                Hydration, fresh seasonal produce, and simple home preparation form the cornerstone of lifelong wellness.
+              </figcaption>
+            </figure>
+
+            <section id="sec-mindful" class="space-y-4">
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">5. Mindful Eating and Circadian Meal Rhythms</h2>
+              <p>
+                <em>How</em> and <em>when</em> we eat matters nearly as much as <em>what</em> is on our fork. Eating rapidly while scrolling on a phone blunts the brain’s ability to register fullness signals, often leading to overconsumption and sluggish digestion. By simply taking three slow breaths before a meal, putting utensils down between bites, and savoring aroma and texture, you activate the parasympathetic “rest and digest” nervous system.
+              </p>
+              <p>
+                Timing also shapes metabolic health. Our bodies follow a natural circadian rhythm: insulin sensitivity is typically highest earlier in the day and gradually declines after sunset. Anchoring breakfast with protein and fiber, enjoying a nourishing midday meal, and finishing dinner at least two to three hours before bedtime often leads to deeper sleep, steadier morning energy, and easier weight maintenance.
+              </p>
+            </section>
+
+            <section id="sec-action" class="space-y-4">
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">6. Seven Sustainable Habits to Start This Week</h2>
+              <p>
+                Lasting transformation comes from small, joyful upgrades that fit seamlessly into your real life. Choose just one or two of these habits to practice over the next seven days:
+              </p>
+              <ol class="list-decimal pl-6 space-y-2">
+                <li><strong>Hydrate first thing:</strong> Drink one tall glass of water shortly after waking to rehydrate after sleep.</li>
+                <li><strong>Add one extra vegetable to lunch and dinner:</strong> Focus on addition rather than restriction.</li>
+                <li><strong>Keep visible whole snacks handy:</strong> Place fresh fruit, roasted chickpeas, or mixed nuts within easy reach.</li>
+                <li><strong>Include one fermented food daily:</strong> A spoonful of yogurt, kimchi, or miso soup nourishes your gut.</li>
+                <li><strong>Cook one extra batch meal per week:</strong> Prepping a pot of lentil soup or roasted veggies saves time on busy evenings.</li>
+                <li><strong>Enjoy screen-free dinners at least three nights a week:</strong> Notice how much more satisfying meals feel.</li>
+                <li><strong>Keep learning:</strong> Explore Foodic’s video library to discover inspiring dishes from healthy cultures around the world.</li>
+              </ol>
+              <p class="pt-2 font-medium text-slate-900 dark:text-white">
+                Remember: health is not about perfection—it is about direction. Every nourishing meal is a quiet vote for energy, clarity, resilience, and a vibrant life well lived.
+              </p>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <!-- VIEW 4: CHANNELS DIRECTORY (1,000+ Channels) -->
+      <section id="view-channels" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-slate-200 dark:border-zinc-800">
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Foodic Channels Directory</h1>
+            <p class="text-sm text-slate-500 dark:text-zinc-400">Discover trusted creators from our curated network of <strong>1,000+ nutrition, culinary &amp; culture channels</strong>.</p>
+          </div>
+          <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">1,042 Active Channels</span>
+        </div>
+        <div id="channels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 5: SAVED / LIBRARY VIEW -->
+      <section id="view-saved" class="hidden space-y-5">
+        <div class="pb-3 border-b border-slate-200 dark:border-zinc-800">
+          <h1 class="text-2xl font-extrabold tracking-tight">Your Foodic Library</h1>
+          <p class="text-sm text-slate-500 dark:text-zinc-400">Saved videos to watch later for healthy lifelong living.</p>
+        </div>
+        <div id="saved-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- RIGHT COLUMN: Sidebar Navigation (Req!)    -->
+    <!-- ========================================== -->
+    <aside id="right-sidebar" class="fixed lg:sticky top-16 right-0 z-40 h-[calc(100vh-4rem)] w-64 shrink-0 bg-white dark:bg-zinc-900 border-l border-slate-200 dark:border-zinc-800 flex flex-col justify-between p-3 overflow-y-auto transition-transform duration-300 translate-x-full lg:translate-x-0">
+      <nav class="space-y-1">
+        <p class="px-3 pt-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Explore Foodic</p>
+
+        <button onclick="switchMainView('home')" data-nav="home" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+          <i class="fa-solid fa-house w-5 text-center"></i>
+          <span>Home</span>
+        </button>
+
+        <button onclick="switchMainView('trending')" data-nav="trending" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+          <i class="fa-solid fa-fire-flame-curved w-5 text-center text-amber-500"></i>
+          <span>Trending</span>
+        </button>
+
+        <button onclick="switchMainView('journal')" data-nav="journal" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+          <i class="fa-solid fa-book-open-reader w-5 text-center text-emerald-600 dark:text-emerald-400"></i>
+          <span>Food Habits Journal</span>
+        </button>
+
+        <button onclick="filterAndGoHome('Food Culture')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+          <i class="fa-solid fa-earth-asia w-5 text-center"></i>
+          <span>Food Culture</span>
+        </button>
+
+        <button onclick="switchMainView('channels')" data-nav="channels" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-tv w-5 text-center"></i>
+            <span>Channels</span>
+          </span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300">1,000+</span>
+        </button>
+
+        <div class="my-3 border-t border-slate-200 dark:border-zinc-800"></div>
+        <p class="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Your Space</p>
+
+        <button onclick="switchMainView('saved')" data-nav="saved" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+          <i class="fa-solid fa-bookmark w-5 text-center"></i>
+          <span>Library / Saved</span>
+        </button>
+
+        <button onclick="showToast('Showing videos from your subscribed Foodic channels', 'info'); switchMainView('home')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+          <i class="fa-solid fa-bell w-5 text-center"></i>
+          <span>Subscriptions</span>
+        </button>
+
+        <button onclick="filterAndGoHome('Gut Health')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+          <i class="fa-solid fa-seedling w-5 text-center text-emerald-500"></i>
+          <span>Health Tips</span>
+        </button>
+
+        <button onclick="toggleTheme()" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+          <i class="fa-solid fa-sliders w-5 text-center"></i>
+          <span>Appearance &amp; Settings</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Network Summary -->
+      <div class="mt-6 p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-200/80 dark:border-zinc-700/60 text-xs">
+        <div class="flex items-center gap-2 font-bold text-slate-800 dark:text-zinc-100 mb-1">
+          <i class="fa-solid fa-leaf text-emerald-500"></i>
+          <span>Foodic Network</span>
+        </div>
+        <p class="text-slate-500 dark:text-zinc-400 leading-relaxed">
+          1,000+ vetted channels • 5,000+ videos dedicated to healthy food habits and lifelong vitality.
+        </p>
+        <p class="mt-2 text-[10px] text-slate-400 dark:text-zinc-500">© 2026 Foodic Wellness Media</p>
+      </div>
+    </aside>
+
+    <!-- Mobile Backdrop for Right Sidebar -->
+    <div id="right-backdrop" onclick="toggleRightSidebar()" class="hidden fixed inset-0 bg-black/40 z-30 lg:hidden"></div>
+  </div>
+
+  <!-- Submit Video / Tip Modal -->
+  <div id="submit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Submit to Foodic</h3>
+        <button onclick="closeSubmitModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleVideoSubmit(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Video Title</label>
+          <input id="submit-title" type="text" required placeholder="e.g., 5 Morning Hydration Rituals" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Category</label>
+          <select id="submit-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 focus:outline-none">
+            <option>Food Habits</option>
+            <option>Food Culture</option>
+            <option>Gut Health</option>
+            <option>Healthy Aging</option>
+            <option>Plant-Based</option>
+            <option>Meal Prep</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Short Summary</label>
+          <textarea id="submit-desc" rows="3" required placeholder="Share why this helps people live healthier..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-zinc-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Publish to Feed</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // DATA: Curated Foodic Channels & Videos
+    // ==========================================
+    const categories = [
+      'All', 'Food Habits', 'Food Culture', 'Healthy Aging', 'Gut Health',
+      'Plant-Based', 'Meal Prep', 'Traditional Diets', 'Hydration',
+      'Fermented Foods', 'Kids Nutrition', 'Superfoods', 'Sleep & Diet'
+    ];
+
+    const channelsData = [
+      { id: 'c1', name: 'Okinawa Longevity Table', subs: '412K subscribers', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80', niche: 'Healthy Aging & Japanese Food Culture' },
+      { id: 'c2', name: 'Mediterranean Roots', subs: '689K subscribers', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80', niche: 'Traditional Diets & Olive Oil Kitchen' },
+      { id: 'c3', name: 'GutLab Nutrition', subs: '524K subscribers', avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=100&q=80', niche: 'Microbiome, Fiber & Fermented Foods' },
+      { id: 'c4', name: 'Spice & Vitality', subs: '318K subscribers', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80', niche: 'South Asian Spices & Immunity' },
+      { id: 'c5', name: 'Mindful Plate Studio', subs: '275K subscribers', avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=100&q=80', niche: 'Daily Food Habits & Behavioral Nutrition' },
+      { id: 'c6', name: 'PlantPower Kitchen', subs: '842K subscribers', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80', niche: 'High-Protein Plant-Based Meal Prep' },
+    ];
+
+    const videosData = [
+      {
+        id: 'v1',
+        title: 'Japanese Okinawa Longevity Habits: 7 Daily Foods People Over 100 Actually Eat',
+        channelId: 'c1',
+        category: 'Healthy Aging',
+        views: '1.2M views',
+        viewsNum: 1200000,
+        date: '2 weeks ago',
+        duration: '12:45',
+        likes: '48.2K',
+        thumb: 'https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?auto=format&fit=crop&w=900&q=80',
+        description: 'Step inside the kitchens of Okinawa to explore Hara Hachi Bu (eating until 80% full), purple sweet potatoes, seaweed, fermented soy, and green tea rituals that support remarkable lifelong vitality.'
+      },
+      {
+        id: 'v2',
+        title: 'The Science of Fermented Foods: Why Kimchi, Yogurt & Miso Transform Gut Health',
+        channelId: 'c3',
+        category: 'Gut Health',
+        views: '845K views',
+        viewsNum: 845000,
+        date: '5 days ago',
+        duration: '10:18',
+        likes: '31.5K',
+        thumb: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=80',
+        description: 'Clinical nutritionists break down how live cultures in everyday fermented foods strengthen your microbiome, reduce inflammation, and support immunity and mood.'
+      },
+      {
+        id: 'v3',
+        title: 'Mediterranean Food Culture Explained: A Week of Heart-Healthy Family Meals',
+        channelId: 'c2',
+        category: 'Food Culture',
+        views: '932K views',
+        viewsNum: 932000,
+        date: '1 month ago',
+        duration: '16:22',
+        likes: '39.8K',
+        thumb: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80',
+        description: 'From extra-virgin olive oil and roasted chickpeas to slow, social dinners—discover why the Mediterranean lifestyle remains one of the most studied healthy eating traditions on earth.'
+      },
+      {
+        id: 'v4',
+        title: 'Traditional South Asian Spices for Everyday Immunity & Digestion',
+        channelId: 'c4',
+        category: 'Traditional Diets',
+        views: '614K views',
+        viewsNum: 614000,
+        date: '3 weeks ago',
+        duration: '09:50',
+        likes: '24.1K',
+        thumb: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80',
+        description: 'Turmeric, ginger, cumin, cardamom, and black pepper have nourished households for centuries. Learn the practical science behind pairing spices for maximum absorption.'
+      },
+      {
+        id: 'v5',
+        title: 'Mindful Eating Habits That Stop Late-Night Cravings Naturally',
+        channelId: 'c5',
+        category: 'Food Habits',
+        views: '512K views',
+        viewsNum: 512000,
+        date: '1 week ago',
+        duration: '08:34',
+        likes: '19.4K',
+        thumb: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=80',
+        description: 'Simple behavioral shifts—like pacing meals, balancing protein at breakfast, and eating without screens—help restore natural hunger and fullness cues.'
+      },
+      {
+        id: 'v6',
+        title: 'High-Protein Plant-Based Meal Prep: 5 Nourishing Bowls in Under 45 Minutes',
+        channelId: 'c6',
+        category: 'Plant-Based',
+        views: '1.1M views',
+        viewsNum: 1100000,
+        date: '4 days ago',
+        duration: '14:12',
+        likes: '52.0K',
+        thumb: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80',
+        description: 'Busy week? Prep five colorful, fiber-packed, high-protein lunches featuring lentils, roasted tofu, quinoa, tahini dressing, and crisp seasonal greens.'
+      },
+      {
+        id: 'v7',
+        title: 'Morning Hydration Rituals: Water, Electrolytes & Herbal Infusions',
+        channelId: 'c5',
+        category: 'Hydration',
+        views: '428K views',
+        viewsNum: 428000,
+        date: '6 days ago',
+        duration: '07:15',
+        likes: '16.2K',
+        thumb: 'https://images.unsplash.com/photo-1505576399279-565b52d4ac71?auto=format&fit=crop&w=900&q=80',
+        description: 'How proper morning hydration sharpens mental focus, aids digestion, and reduces midday fatigue without relying on excessive caffeine.'
+      },
+      {
+        id: 'v8',
+        title: 'Eat the Rainbow: 30 Plants a Week Challenge for a Thriving Microbiome',
+        channelId: 'c3',
+        category: 'Superfoods',
+        views: '719K views',
+        viewsNum: 719000,
+        date: '2 weeks ago',
+        duration: '11:40',
+        likes: '29.3K',
+        thumb: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80',
+        description: 'Track your weekly diversity across fruits, veggies, legumes, nuts, seeds, herbs, and spices with this easy, beginner-friendly plant chart.'
+      },
+      {
+        id: 'v9',
+        title: 'Evening Foods for Better Sleep: What to Eat (and Avoid) Before Bed',
+        channelId: 'c1',
+        category: 'Sleep & Diet',
+        views: '390K views',
+        viewsNum: 390000,
+        date: '10 days ago',
+        duration: '09:05',
+        likes: '14.8K',
+        thumb: 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=80',
+        description: 'Discover how meal timing, magnesium-rich foods, and soothing herbal teas align with your circadian rhythm for deeper, more restorative sleep.'
+      }
+    ];
+
+    // App State
+    let activeCategory = 'All';
+    let activeVideoId = 'v1';
+    let isPlaying = false;
+    let isMuted = false;
+    let playInterval = null;
+    let currentProgress = 18;
+    let savedVideoIds = new Set(['v1']);
+    let subscribedChannelIds = new Set(['c1']);
+    let likedVideoIds = new Set();
+    let commentsMap = {
+      v1: [
+        { author: 'Amina Rahman', time: '2 days ago', text: 'Practicing Hara Hachi Bu completely changed my afternoon energy levels!' },
+        { author: 'David Kim', time: '4 days ago', text: 'Such a calm, inspiring breakdown. Adding miso soup and green tea to my routine.' },
+        { author: 'Sofia Patel', time: '1 week ago', text: 'Love that Foodic focuses on real food culture rather than fad diets.' }
+      ]
+    };
+
+    // Helper: Get channel by ID
+    const getChannel = (id) => channelsData.find(c => c.id === id) || channelsData[0];
+
+    // ==========================================
+    // RENDER FUNCTIONS
+    // ==========================================
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = categories.map(cat => {
+        const isActive = cat === activeCategory;
+        return `
+          <button onclick="selectCategory('${cat}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+            isActive
+              ? 'bg-slate-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm'
+              : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800 hover:border-emerald-400'
+          }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderVideoCard(v) {
+      const ch = getChannel(v.channelId);
+      const isSaved = savedVideoIds.has(v.id);
+      return `
+        <article class="group bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-zinc-800 hover:shadow-lg hover:border-emerald-300 dark:hover:border-emerald-800 transition-all duration-200 flex flex-col">
+          <div onclick="openVideo('${v.id}')" class="relative aspect-video overflow-hidden cursor-pointer bg-slate-200 dark:bg-zinc-800">
+            <img src="${v.thumb}" alt="${v.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+            <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 text-white text-[11px] font-semibold tabular-nums">${v.duration}</span>
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-emerald-600/90 backdrop-blur text-white text-[10px] font-semibold">${v.category}</span>
+          </div>
+          <div class="p-3.5 flex gap-3 flex-1">
+            <img src="${ch.avatar}" alt="${ch.name}" onclick="switchMainView('channels')" class="w-9 h-9 rounded-full object-cover shrink-0 cursor-pointer ring-1 ring-slate-200 dark:ring-zinc-700" />
+            <div class="min-w-0 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 onclick="openVideo('${v.id}')" class="font-bold text-sm leading-snug line-clamp-2 cursor-pointer group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  ${v.title}
+                </h3>
+                <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400 flex items-center gap-1">
+                  <span>${ch.name}</span>
+                  <i class="fa-solid fa-circle-check text-emerald-500 text-[10px]"></i>
+                </p>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
+                <span>${v.views} • ${v.date}</span>
+                <button onclick="toggleSaveById('${v.id}', event)" title="Save video" class="p-1 rounded hover:bg-slate-100 dark:hover:bg-zinc-800 ${isSaved ? 'text-emerald-600 dark:text-emerald-400' : ''}">
+                  <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomeGrid(list = videosData) {
+      const grid = document.getElementById('video-grid');
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 text-center">
+            <i class="fa-solid fa-magnifying-glass text-3xl text-slate-300 dark:text-zinc-600 mb-2"></i>
+            <p class="text-sm font-semibold text-slate-600 dark:text-zinc-300">No matching videos found.</p>
+            <button onclick="clearSearch()" class="mt-2 text-xs font-semibold text-emerald-600 hover:underline">Reset filters</button>
+          </div>
+        `;
+        return;
+      }
+      grid.innerHTML = list.map(renderVideoCard).join('');
+    }
+
+    function renderLeftSuggestions(filterCat = 'All') {
+      const container = document.getElementById('left-suggestions-list');
+      let list = videosData;
+      if (filterCat !== 'All') {
+        list = videosData.filter(v => v.category === filterCat);
+      }
+      container.innerHTML = list.map(v => {
+        const ch = getChannel(v.channelId);
+        const isActive = v.id === activeVideoId;
+        return `
+          <div onclick="openVideo('${v.id}')" class="flex gap-2.5 p-1.5 rounded-xl cursor-pointer transition-colors ${
+            isActive
+              ? 'bg-emerald-50 dark:bg-emerald-950/50 ring-1 ring-emerald-300 dark:ring-emerald-800'
+              : 'hover:bg-slate-100 dark:hover:bg-zinc-800/70'
+          }">
+            <div class="relative w-28 aspect-video rounded-lg overflow-hidden shrink-0 bg-slate-200 dark:bg-zinc-800">
+              <img src="${v.thumb}" alt="${v.title}" class="w-full h-full object-cover" loading="lazy" />
+              <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/80 text-white text-[9px] font-semibold">${v.duration}</span>
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-center">
+              <h4 class="text-xs font-bold leading-snug line-clamp-2 ${isActive ? 'text-emerald-700 dark:text-emerald-300' : ''}">${v.title}</h4>
+              <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 truncate">${ch.name}</p>
+              <p class="text-[10px] text-slate-400 dark:text-zinc-500">${v.views}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChannelsDirectory() {
+      const grid = document.getElementById('channels-grid');
+      grid.innerHTML = channelsData.map(ch => {
+        const isSub = subscribedChannelIds.has(ch.id);
+        return `
+          <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center gap-3.5 shadow-sm">
+            <img src="${ch.avatar}" alt="${ch.name}" class="w-14 h-14 rounded-full object-cover ring-2 ring-emerald-500/20 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <h3 class="font-bold text-sm truncate flex items-center gap-1">${ch.name} <i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i></h3>
+              <p class="text-xs text-slate-500 dark:text-zinc-400">${ch.subs}</p>
+              <p class="text-[11px] text-emerald-700 dark:text-emerald-400 truncate mt-0.5">${ch.niche}</p>
+              <button onclick="toggleChannelSub('${ch.id}')" class="mt-2 px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+                isSub
+                  ? 'bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700'
+              }">
+                ${isSub ? 'Subscribed' : 'Subscribe'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSavedGrid() {
+      const grid = document.getElementById('saved-grid');
+      const savedList = videosData.filter(v => savedVideoIds.has(v.id));
+      if (!savedList.length) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-sm text-slate-500">No saved videos yet. Click the bookmark icon on any video to save it here.</div>`;
+        return;
+      }
+      grid.innerHTML = savedList.map(renderVideoCard).join('');
+    }
+
+    function updateSavedBadge() {
+      const badge = document.getElementById('saved-count-badge');
+      const count = savedVideoIds.size;
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // ==========================================
+    // VIEW SWITCHING & NAVIGATION
+    // ==========================================
+    function switchMainView(viewName) {
+      const views = ['home', 'watch', 'journal', 'channels', 'saved'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+
+      if (viewName === 'trending') {
+        document.getElementById('view-home').classList.remove('hidden');
+        const sorted = [...videosData].sort((a, b) => b.viewsNum - a.viewsNum);
+        renderHomeGrid(sorted);
+        showToast('Showing trending food & health videos', 'info');
+      } else {
+        document.getElementById(`view-${viewName}`).classList.remove('hidden');
+        if (viewName === 'home') renderHomeGrid(getFilteredVideos());
+        if (viewName === 'channels') renderChannelsDirectory();
+        if (viewName === 'saved') renderSavedGrid();
+      }
+
+      // Highlight right sidebar nav item
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const nav = btn.getAttribute('data-nav');
+        if (nav === viewName) {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
+        } else {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors';
+        }
+      });
+
+      // Close mobile drawer if open
+      const sidebar = document.getElementById('right-sidebar');
+      if (window.innerWidth < 1024 && !sidebar.classList.contains('translate-x-full')) {
+        toggleRightSidebar();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterAndGoHome(cat) {
+      activeCategory = cat;
+      renderCategoryPills();
+      switchMainView('home');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategoryPills();
+      renderHomeGrid(getFilteredVideos());
+    }
+
+    function filterSuggestions(cat) {
+      document.querySelectorAll('.suggestion-chip').forEach(btn => {
+        const active = btn.textContent.trim().toLowerCase().includes(cat.split(' ')[0].toLowerCase()) || (cat === 'All' && btn.textContent.trim() === 'All');
+        btn.className = active
+          ? 'suggestion-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-white dark:bg-white dark:text-zinc-900'
+          : 'suggestion-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700';
+      });
+      renderLeftSuggestions(cat);
+    }
+
+    function getFilteredVideos() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      return videosData.filter(v => {
+        const ch = getChannel(v.channelId);
+        const matchesCat = activeCategory === 'All' || v.category === activeCategory;
+        const matchesQuery = !q || v.title.toLowerCase().includes(q) || v.category.toLowerCase().includes(q) || ch.name.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+    }
+
+    function handleSearch(val) {
+      const clearBtn = document.getElementById('clear-search-btn');
+      clearBtn.classList.toggle('hidden', !val);
+      if (document.getElementById('view-home').classList.contains('hidden')) {
+        switchMainView('home');
+      } else {
+        renderHomeGrid(getFilteredVideos());
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      activeCategory = 'All';
+      renderCategoryPills();
+      renderHomeGrid(videosData);
+    }
+
+    function sortVideos(mode) {
+      let list = [...getFilteredVideos()];
+      if (mode === 'views') list.sort((a, b) => b.viewsNum - a.viewsNum);
+      renderHomeGrid(list);
+    }
+
+    function loadMoreVideos() {
+      const btn = document.getElementById('load-more-btn');
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-emerald-500"></i> Loading from 5,000+ catalog...`;
+      setTimeout(() => {
+        showToast('Loaded more curated Foodic videos!', 'success');
+        btn.innerHTML = `<i class="fa-solid fa-check text-emerald-500"></i> More videos coming soon`;
+      }, 650);
+    }
+
+    // ==========================================
+    // VIDEO WATCH PLAYER & INTERACTIONS
+    // ==========================================
+    function openVideo(id) {
+      activeVideoId = id;
+      const v = videosData.find(x => x.id === id) || videosData[0];
+      const ch = getChannel(v.channelId);
+
+      document.getElementById('player-poster').src = v.thumb;
+      document.getElementById('watch-title').textContent = v.title;
+      document.getElementById('watch-category-badge').textContent = v.category;
+      document.getElementById('watch-channel-avatar').src = ch.avatar;
+      document.getElementById('watch-channel-name').textContent = ch.name;
+      document.getElementById('watch-channel-subs').textContent = ch.subs;
+      document.getElementById('watch-meta-line').textContent = `${v.views} • Uploaded ${v.date} • ${v.category}`;
+      document.getElementById('watch-description').textContent = v.description;
+      document.getElementById('like-count').textContent = v.likes;
+
+      updateWatchButtons();
+      renderComments(id);
+      renderLeftSuggestions('All');
+      switchMainView('watch');
+
+      // Reset scrubber
+      currentProgress = 12;
+      document.getElementById('video-scrubber').value = currentProgress;
+      stopPlayback();
+    }
+
+    function updateWatchButtons() {
+      const v = videosData.find(x => x.id === activeVideoId);
+      const isSub = subscribedChannelIds.has(v.channelId);
+      const subBtn = document.getElementById('watch-subscribe-btn');
+      subBtn.textContent = isSub ? 'Subscribed ✓' : 'Subscribe';
+      subBtn.className = isSub
+        ? 'ml-2 px-4 py-2 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-800 dark:text-zinc-200 text-xs font-bold'
+        : 'ml-2 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold hover:opacity-90 transition-opacity';
+
+      const isSaved = savedVideoIds.has(activeVideoId);
+      const saveBtn = document.getElementById('save-watch-btn');
+      saveBtn.innerHTML = `<i class="${isSaved ? 'fa-solid text-emerald-600' : 'fa-regular'} fa-bookmark"></i><span>${isSaved ? 'Saved' : 'Save'}</span>`;
+    }
+
+    function togglePlayPause() {
+      if (isPlaying) {
+        stopPlayback();
+      } else {
+        isPlaying = true;
+        document.getElementById('center-play-btn').classList.add('opacity-0', 'pointer-events-none');
+        document.getElementById('playing-pill').classList.remove('hidden');
+        document.getElementById('ctrl-play-icon').className = 'fa-solid fa-pause text-base';
+        playInterval = setInterval(() => {
+          currentProgress = Math.min(100, currentProgress + 1);
+          document.getElementById('video-scrubber').value = currentProgress;
+          if (currentProgress >= 100) stopPlayback();
+        }, 1000);
+      }
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      clearInterval(playInterval);
+      document.getElementById('center-play-btn').classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('playing-pill').classList.add('hidden');
+      document.getElementById('ctrl-play-icon').className = 'fa-solid fa-play text-base';
+    }
+
+    function seekVideo(val) {
+      currentProgress = Number(val);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('ctrl-vol-icon').className = isMuted ? 'fa-solid fa-volume-xmark text-base text-rose-400' : 'fa-solid fa-volume-high text-base';
+    }
+
+    function nextVideo() {
+      const idx = videosData.findIndex(v => v.id === activeVideoId);
+      const next = videosData[(idx + 1) % videosData.length];
+      openVideo(next.id);
+    }
+
+    function toggleTheaterMode() {
+      const left = document.getElementById('left-suggestions');
+      left.classList.toggle('lg:flex');
+      showToast('Toggled Theater Mode', 'info');
+    }
+
+    function toggleSubscribe() {
+      const v = videosData.find(x => x.id === activeVideoId);
+      toggleChannelSub(v.channelId);
+      updateWatchButtons();
+    }
+
+    function toggleChannelSub(chId) {
+      if (subscribedChannelIds.has(chId)) {
+        subscribedChannelIds.delete(chId);
+        showToast('Unsubscribed from channel', 'info');
+      } else {
+        subscribedChannelIds.add(chId);
+        showToast('Subscribed! You will see their healthy food videos.', 'success');
+      }
+      if (!document.getElementById('view-channels').classList.contains('hidden')) {
+        renderChannelsDirectory();
+      }
+    }
+
+    function openChannelFromWatch() {
+      switchMainView('channels');
+    }
+
+    function toggleLike() {
+      const btn = document.getElementById('like-btn');
+      if (likedVideoIds.has(activeVideoId)) {
+        likedVideoIds.delete(activeVideoId);
+        btn.classList.remove('text-emerald-600', 'dark:text-emerald-400');
+      } else {
+        likedVideoIds.add(activeVideoId);
+        btn.classList.add('text-emerald-600', 'dark:text-emerald-400');
+        showToast('Liked video!', 'success');
+      }
+    }
+
+    function toggleSaveCurrent() {
+      toggleSaveById(activeVideoId);
+      updateWatchButtons();
+    }
+
+    function toggleSaveById(id, e) {
+      if (e) e.stopPropagation();
+      if (savedVideoIds.has(id)) {
+        savedVideoIds.delete(id);
+        showToast('Removed from Saved Library', 'info');
+      } else {
+        savedVideoIds.add(id);
+        showToast('Saved to your Foodic Library!', 'success');
+      }
+      updateSavedBadge();
+      if (!document.getElementById('view-home').classList.contains('hidden')) renderHomeGrid(getFilteredVideos());
+      if (!document.getElementById('view-saved').classList.contains('hidden')) renderSavedGrid();
+    }
+
+    function renderComments(id) {
+      const list = commentsMap[id] || [
+        { author: 'Foodic Community', time: '1 day ago', text: 'Great insights on building sustainable food habits!' }
+      ];
+      document.getElementById('comments-heading').textContent = `Comments (${list.length})`;
+      document.getElementById('comments-list').innerHTML = list.map(c => `
+        <div class="flex gap-3 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800">
+          <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">
+            ${c.author[0]}
+          </div>
+          <div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-bold">${c.author}</span>
+              <span class="text-slate-400 dark:text-zinc-500">${c.time}</span>
+            </div>
+            <p class="mt-1 text-sm text-slate-700 dark:text-zinc-300">${c.text}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('comment-input');
+      const text = input.value.trim();
+      if (!text) return;
+      if (!commentsMap[activeVideoId]) commentsMap[activeVideoId] = [];
+      commentsMap[activeVideoId].unshift({ author: 'Healthy Foodie (You)', time: 'Just now', text });
+      input.value = '';
+      renderComments(activeVideoId);
+      showToast('Comment posted!', 'success');
+    }
+
+    // ==========================================
+    // SIDEBAR, THEME, MODALS & TOASTS
+    // ==========================================
+    function toggleRightSidebar() {
+      const sidebar = document.getElementById('right-sidebar');
+      const backdrop = document.getElementById('right-backdrop');
+      if (window.innerWidth < 1024) {
+        const isClosed = sidebar.classList.contains('translate-x-full');
+        sidebar.classList.toggle('translate-x-full', !isClosed);
+        backdrop.classList.toggle('hidden', !isClosed);
+      } else {
+        sidebar.classList.toggle('lg:hidden');
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-amber-400 text-base' : 'fa-solid fa-moon text-base';
+    }
+
+    function openSubmitModal() {
+      document.getElementById('submit-modal').classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submit-modal').classList.add('hidden');
+    }
+
+    function handleVideoSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('submit-title').value.trim();
+      const category = document.getElementById('submit-category').value;
+      const desc = document.getElementById('submit-desc').value.trim();
+      const newVid = {
+        id: 'v' + Date.now(),
+        title,
+        channelId: 'c5',
+        category,
+        views: '1 view',
+        viewsNum: 1,
+        date: 'Just now',
+        duration: '05:00',
+        likes: '1',
+        thumb: 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=80',
+        description: desc
+      };
+      videosData.unshift(newVid);
+      closeSubmitModal();
+      e.target.reset();
+      renderHomeGrid(getFilteredVideos());
+      renderLeftSuggestions('All');
+      showToast('Submitted to Foodic community feed!', 'success');
+    }
+
+    function copyShareLink() {
+      const temp = document.createElement('input');
+      temp.value = window.location.href;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Link copied to clipboard!', 'success');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : 'bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900';
+      el.className = `px-4 py-2 rounded-full text-xs font-semibold shadow-lg transition-all duration-300 ${color}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryPills();
+      renderHomeGrid(videosData);
+      renderLeftSuggestions('All');
+      updateSavedBadge();
+    });
+  </script>
+</body>
+</html>
